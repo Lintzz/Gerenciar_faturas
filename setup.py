@@ -9,7 +9,7 @@ setup(
         'tkcalendar',
         'Pillow',
         'matplotlib',
-        'sqlite3',
+        'PyPDF2',
     ],
     python_requires='>=3.6',
 ) 

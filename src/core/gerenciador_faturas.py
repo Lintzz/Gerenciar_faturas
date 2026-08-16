@@ -889,60 +889,7 @@ class Calendario:
         self.top_calendario.destroy()
         self.top_calendario = None
 
-class Utilitarios:
-    @staticmethod
-    def aplicar_blur(janela):
-        x = janela.winfo_rootx()
-        y = janela.winfo_rooty()
-        width = janela.winfo_width()
-        height = janela.winfo_height()
-        
-        screenshot = ImageGrab.grab(bbox=(x, y, x+width, y+height))
-        blurred = screenshot.filter(ImageFilter.GaussianBlur(5))
-        photo = ImageTk.PhotoImage(blurred)
-        return photo
-        
-    @staticmethod
-    def ordenar_coluna(tv, col):
-        items = [(tv.set(item, col), item) for item in tv.get_children("")]
-        
-        reverse = False
-        if hasattr(tv, "_last_sort"):
-            if tv._last_sort == (col, False):
-                reverse = True
-                
-        if col == "preco":
-            def converter_preco(valor):
-                try:
-                    valor_limpo = valor.replace("R$", "").strip()
-                    valor_limpo = valor_limpo.replace(".", "").replace(",", ".")
-                    return float(valor_limpo)
-                except (ValueError, AttributeError):
-                    return 0.0
-                    
-            items.sort(key=lambda x: converter_preco(x[0]), reverse=reverse)
-        elif col == "data":
-            meses = {
-                "JAN": 1, "FEV": 2, "MAR": 3, "ABR": 4,
-                "MAI": 5, "JUN": 6, "JUL": 7, "AGO": 8,
-                "SET": 9, "OUT": 10, "NOV": 11, "DEZ": 12
-            }
-            
-            def converter_data(data):
-                try:
-                    dia, mes = data.split()
-                    return meses[mes], int(dia)
-                except (ValueError, KeyError, AttributeError):
-                    return (0, 0)
-                    
-            items.sort(key=lambda x: converter_data(x[0]), reverse=reverse)
-        else:
-            items.sort(reverse=reverse)
-            
-        for index, (val, item) in enumerate(items):
-            tv.move(item, "", index)
-            
-        tv._last_sort = (col, reverse)
+
 
 class TabelaManager:
     def __init__(self, gerenciador):
@@ -1165,6 +1112,61 @@ class TabelaManager:
             
         except Exception as e:
             messagebox.showerror("Erro", f"Erro ao pesquisar: {str(e)}")
+
+class Utilitarios:
+    @staticmethod
+    def aplicar_blur(janela):
+        x = janela.winfo_rootx()
+        y = janela.winfo_rooty()
+        width = janela.winfo_width()
+        height = janela.winfo_height()
+        
+        screenshot = ImageGrab.grab(bbox=(x, y, x+width, y+height))
+        blurred = screenshot.filter(ImageFilter.GaussianBlur(5))
+        photo = ImageTk.PhotoImage(blurred)
+        return photo
+        
+    @staticmethod
+    def ordenar_coluna(tv, col):
+        items = [(tv.set(item, col), item) for item in tv.get_children("")]
+        
+        reverse = False
+        if hasattr(tv, "_last_sort"):
+            if tv._last_sort == (col, False):
+                reverse = True
+                
+        if col == "preco":
+            def converter_preco(valor):
+                try:
+                    valor_limpo = valor.replace("R$", "").strip()
+                    valor_limpo = valor_limpo.replace(".", "").replace(",", ".")
+                    return float(valor_limpo)
+                except (ValueError, AttributeError):
+                    return 0.0
+                    
+            items.sort(key=lambda x: converter_preco(x[0]), reverse=reverse)
+        elif col == "data":
+            meses = {
+                "JAN": 1, "FEV": 2, "MAR": 3, "ABR": 4,
+                "MAI": 5, "JUN": 6, "JUL": 7, "AGO": 8,
+                "SET": 9, "OUT": 10, "NOV": 11, "DEZ": 12
+            }
+            
+            def converter_data(data):
+                try:
+                    dia, mes = data.split()
+                    return meses[mes], int(dia)
+                except (ValueError, KeyError, AttributeError):
+                    return (0, 0)
+                    
+            items.sort(key=lambda x: converter_data(x[0]), reverse=reverse)
+        else:
+            items.sort(reverse=reverse)
+            
+        for index, (val, item) in enumerate(items):
+            tv.move(item, "", index)
+            
+        tv._last_sort = (col, reverse)
 
 def main():
     gerenciador = GerenciadorFaturas()
